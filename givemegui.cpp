@@ -6,11 +6,9 @@
 #include "imgui.h"
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
-#include <chrono>
 #include <cstdlib>
 #include <functional>
 #include <iostream>
-#include <thread>
 
 GiveMeGui::Window::Window(unsigned int width, unsigned int height,
                           const char *window_title, bool resizable) {
@@ -66,26 +64,17 @@ void GiveMeGui::Window::clearBackground(unsigned char r, unsigned char g,
   glClear(GL_COLOR_BUFFER_BIT);
 }
 
-void GiveMeGui::Window::run(std::function<void()> fn_prepare,
-                            std::function<void()> fn_imgui, bool maxfps,
-                            unsigned int target_fps) {
-
-  unsigned int real_delay_ms;
-  if (maxfps) {
-    glfwSwapInterval(0);
-    if (target_fps > 0)
-      real_delay_ms = static_cast<unsigned int>(
-          (1.0f / static_cast<float>(target_fps)) * 1000.0f);
-    else
-      real_delay_ms = static_cast<unsigned int>((1.0f / 60.0f) * 1000.0f);
-  } else {
-    real_delay_ms = 0;
-    glfwSwapInterval(1);
-  }
+void GiveMeGui::Window::run(std::function<void()> fn_gl,
+                            std::function<void()> fn_imgui) {
 
   while (!glfwWindowShouldClose(win)) {
 
-    fn_prepare();
+    int width, height;
+    glfwGetFramebufferSize(win, &width, &height);
+    glViewport(0, 0, width, height);
+    glDisable(GL_SCISSOR_TEST);
+
+    fn_gl();
 
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
@@ -98,8 +87,5 @@ void GiveMeGui::Window::run(std::function<void()> fn_prepare,
 
     glfwSwapBuffers(win);
     glfwPollEvents();
-
-    if (maxfps)
-      std::this_thread::sleep_for(std::chrono::milliseconds(real_delay_ms));
   }
 }

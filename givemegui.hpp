@@ -15,8 +15,7 @@ public:
 
   void setFullscreen();
   void clearBackground(unsigned char r, unsigned char g, unsigned char b);
-  void run(std::function<void()> fn_prepare, std::function<void()> fn_imgui,
-           bool maxfps = false, unsigned int target_fps = 60);
+  void run(std::function<void()> fn_gl, std::function<void()> fn_imgui);
 };
 
 }; // namespace GiveMeGui
