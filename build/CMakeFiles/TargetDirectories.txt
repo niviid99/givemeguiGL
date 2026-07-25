@@ -1,4 +1,0 @@
-/home/andrsur/projects/givemegui/build/CMakeFiles/imgui.dir
-/home/andrsur/projects/givemegui/build/CMakeFiles/givemegui.dir
-/home/andrsur/projects/givemegui/build/CMakeFiles/edit_cache.dir
-/home/andrsur/projects/givemegui/build/CMakeFiles/rebuild_cache.dir

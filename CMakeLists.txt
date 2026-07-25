@@ -21,7 +21,10 @@ add_library(imgui STATIC
 target_include_directories(imgui PUBLIC ./imgui ./imgui/backends)
 target_link_libraries(imgui PUBLIC OpenGL::GL glfw)
 
-add_library(${PROJECT_NAME} STATIC givemegui.cpp)
+add_library(${PROJECT_NAME} STATIC 
+  ./givemegui.cpp
+  ./givemeprimetive.cpp
+)
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(${PROJECT_NAME} PUBLIC OpenGL::GL GLEW::GLEW glfw imgui)

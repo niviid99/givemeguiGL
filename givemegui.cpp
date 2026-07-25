@@ -33,7 +33,7 @@ GiveMeGui::Window::Window(unsigned int width, unsigned int height,
   glewExperimental = GL_TRUE;
   GLenum res = glewInit();
   if (res != GLEW_OK) {
-    std::cout << "!!! GLEW: " << glewGetErrorString(res);
+    std::cout << "!!! GLEW: " << glewGetErrorString(res) << std::endl;
   }
 
   IMGUI_CHECKVERSION();
