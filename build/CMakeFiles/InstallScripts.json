@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/andrsur/projects/givemegui/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
