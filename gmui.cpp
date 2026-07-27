@@ -1,8 +1,9 @@
+
 #include <GL/glew.h>
 
 #include "backends/imgui_impl_glfw.h"
 #include "backends/imgui_impl_opengl3.h"
-#include "givemegui.hpp"
+#include "gmui.hpp"
 #include "imgui.h"
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
@@ -10,8 +11,8 @@
 #include <functional>
 #include <iostream>
 
-GiveMeGui::Window::Window(unsigned int width, unsigned int height,
-                          const char *window_title, bool resizable) {
+GMUI::Window::Window(unsigned int width, unsigned int height,
+                     const char *window_title, bool resizable) {
   glfwInit();
 
   glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
@@ -45,7 +46,7 @@ GiveMeGui::Window::Window(unsigned int width, unsigned int height,
   ImGui_ImplOpenGL3_Init("#version 330");
 }
 
-GiveMeGui::Window::~Window() {
+GMUI::Window::~Window() {
   ImGui_ImplOpenGL3_Shutdown();
   ImGui_ImplGlfw_Shutdown();
   ImGui::DestroyContext();
@@ -54,18 +55,18 @@ GiveMeGui::Window::~Window() {
   glfwTerminate();
 }
 
-void GiveMeGui::Window::setFullscreen() {
-  std::cout << "GiveMeGui::Window::setFullscreen is undefined" << std::endl;
+void GMUI::Window::setFullscreen() {
+  std::cout << "GMUI::Window::setFullscreen is undefined" << std::endl;
 }
 
-void GiveMeGui::Window::clearBackground(unsigned char r, unsigned char g,
-                                        unsigned char b) {
+void GMUI::Window::clearBackground(unsigned char r, unsigned char g,
+                                   unsigned char b) {
   glClearColor(r / 255.0f, g / 255.0f, b / 255.0f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT);
 }
 
-void GiveMeGui::Window::run(std::function<void()> fn_gl,
-                            std::function<void()> fn_imgui) {
+void GMUI::Window::run(std::function<void()> fn_layer0,
+                       std::function<void()> fn_layer1) {
 
   while (!glfwWindowShouldClose(win)) {
 
@@ -74,13 +75,13 @@ void GiveMeGui::Window::run(std::function<void()> fn_gl,
     glViewport(0, 0, width, height);
     glDisable(GL_SCISSOR_TEST);
 
-    fn_gl();
+    fn_layer0();
 
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    fn_imgui();
+    fn_layer1();
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

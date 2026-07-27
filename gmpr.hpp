@@ -7,7 +7,7 @@
 #include <cstring>
 #include <iostream>
 
-namespace GiveMePrimetive {
+namespace GMPR {
 
 template <typename T> struct vec2 {
   T x;
@@ -60,9 +60,55 @@ struct VideoAOBO {
   VideoAOBO(const VideoAOBO &) = delete;
   VideoAOBO &operator=(const VideoAOBO &) = delete;
 
-  void useVAO() { glBindVertexArray(VAO); }
+  void useVAO() const { glBindVertexArray(VAO); }
+  void useVBO() const { glBindBuffer(GL_ARRAY_BUFFER, VBO); }
+};
 
-  void useVBO() { glBindBuffer(GL_ARRAY_BUFFER, VBO); }
+struct VideoAOBOelemented {
+  unsigned int VAO = 0, VBO = 0, EBO = 0;
+
+  VideoAOBOelemented() {
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
+    glGenBuffers(1, &EBO);
+  }
+
+  VideoAOBOelemented(VideoAOBOelemented &&other) noexcept
+      : VAO(other.VAO), VBO(other.VBO), EBO(other.EBO) {
+    other.VAO = 0;
+    other.VBO = 0;
+    other.EBO = 0;
+  }
+
+  VideoAOBOelemented &operator=(VideoAOBOelemented &&other) noexcept {
+    if (this != &other) {
+      glDeleteVertexArrays(1, &VAO);
+      glDeleteBuffers(1, &VBO);
+      glDeleteBuffers(1, &EBO);
+
+      VAO = other.VAO;
+      VBO = other.VBO;
+      EBO = other.EBO;
+
+      other.VAO = 0;
+      other.VBO = 0;
+      other.EBO = 0;
+    }
+    return *this;
+  }
+
+  ~VideoAOBOelemented() {
+    glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);
+    glDeleteBuffers(1, &EBO);
+  }
+
+  VideoAOBOelemented(const VideoAOBOelemented &) = delete;
+  VideoAOBOelemented &operator=(const VideoAOBOelemented &) = delete;
+
+  void useVAO() const { glBindVertexArray(VAO); }
+  void useVBO() const { glBindBuffer(GL_ARRAY_BUFFER, VBO); }
+  void useEBO() const { glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO); }
 };
 
 class ShaderVF {
@@ -159,4 +205,27 @@ public:
   void render(vec2<float> offset, Color color);
 };
 
-} // namespace GiveMePrimetive
+struct RectangleGeometry {
+  vec2<float> a;
+  vec2<float> d;
+};
+
+class Rectangle {
+  VideoAOBOelemented buffers;
+  ShaderVF shader;
+  float geometry[12];
+  unsigned int indexes[6];
+
+public:
+  Rectangle(RectangleGeometry geo);
+
+  Rectangle(const Rectangle &) = delete;
+  Rectangle &operator=(const Rectangle &) = delete;
+
+  Rectangle(Rectangle &&other) = default;
+  Rectangle &operator=(Rectangle &&other) = default;
+
+  void render(vec2<float> position, Color color);
+};
+
+} // namespace GMPR

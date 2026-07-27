@@ -1,6 +1,7 @@
-#include "givemeprimetive.hpp"
 
-const char *vs = R"(
+#include "gmpr.hpp"
+
+static const char *vs = R"(
 #version 330 core
 
 layout (location = 0) in vec3 aPos;
@@ -12,7 +13,7 @@ void main()
 }
 )";
 
-const char *fs = R"(
+static const char *fs = R"(
 #version 330 core
 
 uniform vec4 color;
@@ -24,8 +25,7 @@ void main()
 }
 )";
 
-GiveMePrimetive::Triangle::Triangle(GiveMePrimetive::TriangleGeometry geo)
-    : shader(vs, fs) {
+GMPR::Triangle::Triangle(GMPR::TriangleGeometry geo) : shader(vs, fs) {
   geometry[0] = geo.a.x;
   geometry[1] = geo.a.y;
   geometry[2] = 0.0f;
@@ -47,8 +47,7 @@ GiveMePrimetive::Triangle::Triangle(GiveMePrimetive::TriangleGeometry geo)
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, (void *)0);
 }
 
-void GiveMePrimetive::Triangle::render(GiveMePrimetive::vec2<float> offset,
-                                       GiveMePrimetive::Color color) {
+void GMPR::Triangle::render(GMPR::vec2<float> offset, GMPR::Color color) {
   shader.use();
 
   const unsigned int offsetUniform = shader.getUniformLocation("offsetPos");

@@ -1,9 +1,10 @@
 #pragma once
 
+#include "gmpr.hpp"
 #include <GLFW/glfw3.h>
 #include <functional>
 
-namespace GiveMeGui {
+namespace GMUI {
 
 class Window {
   GLFWwindow *win;
@@ -14,8 +15,17 @@ public:
   ~Window();
 
   void setFullscreen();
+
   void clearBackground(unsigned char r, unsigned char g, unsigned char b);
+
+  void hideCursor();
+  void showCursor();
+
+  GMPR::vec2<float> getCursorPosition() const;
+  bool isButtonPressed(int button) const;
+  bool isMousePressed(int button) const;
+
   void run(std::function<void()> fn_gl, std::function<void()> fn_imgui);
 };
 
-}; // namespace GiveMeGui
+}; // namespace GMUI

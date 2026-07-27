@@ -22,8 +22,9 @@ target_include_directories(imgui PUBLIC ./imgui ./imgui/backends)
 target_link_libraries(imgui PUBLIC OpenGL::GL glfw)
 
 add_library(${PROJECT_NAME} STATIC 
-  ./givemegui.cpp
-  ./givemeprimetive.cpp
+  ./gmui.cpp
+  ./gmpr_triangle.cpp
+  ./gmpr_rectangle.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
