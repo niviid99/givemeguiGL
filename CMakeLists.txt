@@ -24,9 +24,10 @@ target_link_libraries(imgui PUBLIC OpenGL::GL glfw)
 
 add_library(${PROJECT_NAME} STATIC 
   ./gmui.cpp
-  ./gmpr_triangle.cpp
-  ./gmpr_rectangle.cpp
-  ./gmpr_cube.cpp
+  ./gmgl_triangle.cpp
+  ./gmgl_rectangle.cpp
+  ./gmgl_cube.cpp
+  ./gmgl_cone.cpp
 )
 
 

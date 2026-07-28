@@ -66,7 +66,7 @@ void GMUI::Window::clearBackground(unsigned char r, unsigned char g,
                      : GL_COLOR_BUFFER_BIT);
 }
 
-GMPR::vec2<int> GMUI::Window::getWindowGeometry() {
+GMGL::vec2<int> GMUI::Window::getWindowGeometry() {
   int x, y;
   glfwGetWindowSize(win, &x, &y);
   return {x, y};

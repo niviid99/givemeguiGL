@@ -1,5 +1,4 @@
-# Easy and simple library
-for creating window for imgui and easy to use imgui (only for gui)
+# Easy and simple graphical library
 
 ### Clone:
 ```
@@ -14,28 +13,61 @@ target_link_libraries(`binary name` PRIVATE givemegui)
 ```
 
 
-### Easy setup:
+### Easy to use:
 ```
 
-#include <GL/glew.h> // to fix consistency
+#include <GL/glew.h>
+#include <cmath>
 
-#include "gmpr.hpp"
+#include "gmgl.hpp"
 #include "gmui.hpp"
+#include "imgui.h"
+
+const float DEG2RAD = M_PI / 180.0f;
 
 int main() {
   GMUI::Window win(800, 600, "Test");
 
-  GMPR::Rectangle rect({{-0.5f, 0.5f}, {0.5f, -0.5f}});
+  win.enableDepthTest();
+  GMGL::StaticCamera cam({30.0f, 30.0f, 30.0f}, {0.0f, 0.0f, 0.0f},
+                         {0.0f, 1.0f, 0.0f}, 45.0f);
 
+  GMGL::Cone cone(
+      {{5.0f, 0.0f, 5.0f}, {0.0f, 10.0f, 0.0f}, {-5.0f, 0.0f, -5.0f}});
+
+  float pitch = 45.0f, yaw = 45.0f, zoom = 50.0f;
   win.run(
       [&]() {
+        if (pitch > 90.0f) {
+          pitch = 90.0f;
+        } else if (pitch < -90.0f) {
+          pitch = -90.0f;
+        }
+        if (yaw > 360.0f) {
+          yaw = 0.0f;
+        } else if (yaw < 0.0f) {
+          yaw = 360.0f;
+        }
+
+        cam.position.y = std::sin(pitch * DEG2RAD) * zoom;
+        cam.position.x =
+            (std::sin(yaw * DEG2RAD) * zoom) * std::cos(pitch * DEG2RAD);
+        cam.position.z =
+            (std::cos(yaw * DEG2RAD) * zoom) * std::cos(pitch * DEG2RAD);
+
         win.clearBackground(0, 0, 0);
-        rect.render({0.0f, 0.0f}, {1.0f, 0.0f, 0.0f, 1.0f});
+        cone.render(cam, win.getWindowGeometry(), {0.0f, 0.0f, 0.0f},
+                    {1.0f, 0.0f, 0.0f, 1.0f});
       },
       [&]() {
-
+        ImGui::Begin("Camera");
+        ImGui::DragFloat("yaw", &yaw);
+        ImGui::DragFloat("pitch", &pitch);
+        ImGui::DragFloat("zoom", &zoom);
+        ImGui::End();
       });
-}```
+}
+```
 
 
 *LICENSE: MIT*

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "gmpr.hpp"
+#include "gmgl.hpp"
 #include <GLFW/glfw3.h>
 #include <functional>
 
@@ -22,11 +22,11 @@ public:
   void hideCursor();
   void showCursor();
 
-  GMPR::vec2<float> getCursorPosition() const;
+  GMGL::vec2<float> getCursorPosition() const;
   bool isButtonPressed(int button) const;
   bool isMousePressed(int button) const;
 
-  GMPR::vec2<int> getWindowGeometry();
+  GMGL::vec2<int> getWindowGeometry();
   void enableDepthTest();
   void disableDepthTest();
 
