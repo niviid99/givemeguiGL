@@ -8,6 +8,7 @@ namespace GMUI {
 
 class Window {
   GLFWwindow *win;
+  bool depth_test = false;
 
 public:
   Window(unsigned int width, unsigned int height, const char *window_title,
@@ -24,6 +25,10 @@ public:
   GMPR::vec2<float> getCursorPosition() const;
   bool isButtonPressed(int button) const;
   bool isMousePressed(int button) const;
+
+  GMPR::vec2<int> getWindowGeometry();
+  void enableDepthTest();
+  void disableDepthTest();
 
   void run(std::function<void()> fn_gl, std::function<void()> fn_imgui);
 };

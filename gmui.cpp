@@ -62,7 +62,24 @@ void GMUI::Window::setFullscreen() {
 void GMUI::Window::clearBackground(unsigned char r, unsigned char g,
                                    unsigned char b) {
   glClearColor(r / 255.0f, g / 255.0f, b / 255.0f, 1.0f);
-  glClear(GL_COLOR_BUFFER_BIT);
+  glClear(depth_test ? GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT
+                     : GL_COLOR_BUFFER_BIT);
+}
+
+GMPR::vec2<int> GMUI::Window::getWindowGeometry() {
+  int x, y;
+  glfwGetWindowSize(win, &x, &y);
+  return {x, y};
+}
+
+void GMUI::Window::enableDepthTest() {
+  glEnable(GL_DEPTH_TEST);
+  depth_test = true;
+}
+
+void GMUI::Window::disableDepthTest() {
+  glDisable(GL_DEPTH_TEST);
+  depth_test = false;
 }
 
 void GMUI::Window::run(std::function<void()> fn_layer0,

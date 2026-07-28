@@ -5,6 +5,7 @@
 #include <GL/gl.h>
 #include <cstdlib>
 #include <cstring>
+#include <glm/ext/vector_float3.hpp>
 #include <iostream>
 
 namespace GMPR {
@@ -16,6 +17,16 @@ template <typename T> struct vec2 {
   vec2() = default;
   vec2(T xt, T yt) : x(xt), y(yt) {}
   vec2(const vec2<T> &from) = default;
+};
+
+template <typename T> struct vec3 {
+  T x;
+  T y;
+  T z;
+
+  vec3() = default;
+  vec3(T xt, T yt, T yz) : x(xt), y(yt), z(yz) {}
+  vec3(const vec3<T> &from) = default;
 };
 
 struct Color {
@@ -226,6 +237,52 @@ public:
   Rectangle &operator=(Rectangle &&other) = default;
 
   void render(vec2<float> position, Color color);
+};
+
+struct StaticCamera {
+  float fov;
+  glm::vec3 position;
+  glm::vec3 target;
+  glm::vec3 up;
+
+  StaticCamera(vec3<float> pos_t, vec3<float> target_t, vec3<float> up_t,
+               float fov)
+      : fov(fov) {
+    position = glm::vec3(pos_t.x, pos_t.y, pos_t.z);
+    target = glm::vec3(target_t.x, target_t.y, target_t.z);
+    up = glm::vec3(up_t.x, up_t.y, up_t.z);
+  }
+
+  StaticCamera(const StaticCamera &) = default;
+  StaticCamera &operator=(const StaticCamera &) = default;
+  StaticCamera(StaticCamera &&) = default;
+  StaticCamera &operator=(StaticCamera &&) = default;
+};
+
+struct CubeGeometry {
+  vec3<float> a;
+  vec3<float> d;
+};
+
+class Cube {
+  VideoAOBOelemented buffers;
+  ShaderVF shader;
+  float geometry[24];
+  unsigned int indexes[36];
+
+  void prepareGeometryAndIndexes(CubeGeometry geo);
+
+public:
+  Cube(CubeGeometry geo);
+
+  Cube(const Cube &) = delete;
+  Cube &operator=(const Cube &) = delete;
+
+  Cube(Cube &&other) = default;
+  Cube &operator=(Cube &&other) = default;
+
+  void render(const StaticCamera &camera, vec2<int> window_geometry,
+              vec3<float> position, Color color);
 };
 
 } // namespace GMPR

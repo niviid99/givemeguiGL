@@ -8,6 +8,7 @@ project(givemegui CXX)
 find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(glfw3 REQUIRED)
+find_package(glm REQUIRED)
 
 add_library(imgui STATIC
   ./imgui/imgui.cpp
@@ -25,7 +26,9 @@ add_library(${PROJECT_NAME} STATIC
   ./gmui.cpp
   ./gmpr_triangle.cpp
   ./gmpr_rectangle.cpp
+  ./gmpr_cube.cpp
 )
 
+
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(${PROJECT_NAME} PUBLIC OpenGL::GL GLEW::GLEW glfw imgui)
+target_link_libraries(${PROJECT_NAME} PUBLIC OpenGL::GL GLEW::GLEW glfw imgui glm::glm)
