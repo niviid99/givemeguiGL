@@ -30,7 +30,7 @@ public:
   void enableDepthTest();
   void disableDepthTest();
 
-  void run(std::function<void()> fn_gl, std::function<void()> fn_imgui);
+  void run(std::function<void()> fn_layer0, std::function<void()> fn_layer1);
 };
 
 }; // namespace GMUI

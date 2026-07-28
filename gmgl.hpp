@@ -3,6 +3,7 @@
 #include <GL/glew.h>
 
 #include <GL/gl.h>
+#include <array>
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
@@ -140,7 +141,9 @@ public:
     int vs_compile_res;
     glGetShaderiv(vs, GL_COMPILE_STATUS, &vs_compile_res);
     if (!vs_compile_res) {
-      std::cout << "Can't compile vertex shader!\n";
+      std::array<char, 1024> infolog;
+      glGetShaderInfoLog(vs, 1024, nullptr, infolog.data());
+      std::cerr << "Can't compile vertex shader:\n" << infolog.data();
       std::exit(512);
     }
 
@@ -151,7 +154,10 @@ public:
     int fs_compile_res;
     glGetShaderiv(fs, GL_COMPILE_STATUS, &fs_compile_res);
     if (!fs_compile_res) {
-      std::cout << "Can't compile fragment shader!\n";
+      std::array<char, 1024> infolog;
+      glGetShaderInfoLog(fs, 1024, nullptr, infolog.data());
+
+      std::cerr << "Can't compile fragment shader:\n" << infolog.data();
       std::exit(513);
     }
 
@@ -166,7 +172,7 @@ public:
       glDeleteShader(vs);
       glDeleteShader(fs);
 
-      std::cout << "Can't link shader program!\n";
+      std::cerr << "Can't link shader program!\n";
       std::exit(514);
     }
 
@@ -196,6 +202,83 @@ public:
     return glGetUniformLocation(shader_program, title.c_str());
   }
   void use() const { glUseProgram(shader_program); }
+};
+
+class Texture2D {
+  unsigned int textureid;
+
+public:
+  Texture2D() {
+    glGenTextures(1, &textureid);
+    glBindTexture(GL_TEXTURE_2D, textureid);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                    GL_LINEAR_MIPMAP_LINEAR);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+  }
+
+  ~Texture2D() {
+    if (textureid != 0)
+      glDeleteTextures(1, &textureid);
+  }
+
+  Texture2D(const Texture2D &) = delete;
+  Texture2D &operator=(const Texture2D &) = delete;
+
+  Texture2D(Texture2D &&other) noexcept {
+    textureid = other.textureid;
+    other.textureid = 0;
+  }
+
+  Texture2D &operator=(Texture2D &&other) noexcept {
+    if (this != &other) {
+      if (other.textureid != 0)
+        glDeleteTextures(1, &textureid);
+      textureid = other.textureid;
+      other.textureid = 0;
+    }
+    return *this;
+  }
+
+  void putImageToVRAM(const unsigned char *data, vec2<int> geometry,
+                      int channels) {
+    GLenum format = GL_RGB;
+    GLenum internalFormat = GL_RGB8;
+
+    switch (channels) {
+    case 1:
+      format = GL_RED;
+      internalFormat = GL_R8;
+      break;
+    case 3:
+      format = GL_RGB;
+      internalFormat = GL_RGB8;
+      break;
+    case 4:
+      format = GL_RGBA;
+      internalFormat = GL_RGBA8;
+      break;
+    default:
+      std::cerr << "Can't cload texture: unknown chandel\n";
+      std::exit(122);
+    }
+
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
+    glBindTexture(GL_TEXTURE_2D, textureid);
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, geometry.x, geometry.y, 0,
+                 format, GL_UNSIGNED_BYTE, data);
+
+    glGenerateMipmap(GL_TEXTURE_2D);
+  }
+
+  void useTexture() {
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, textureid);
+  }
 };
 
 struct TriangleGeometry {
@@ -318,6 +401,28 @@ public:
 
   void render(const StaticCamera &camera, vec2<int> window_geometry,
               vec3<float> position, Color color);
+};
+
+class Image {
+  VideoAOBOelemented buffers;
+  ShaderVF shader;
+  Texture2D texture;
+
+  std::array<float, 24> geometry;
+  std::array<unsigned int, 6> indexes;
+
+  void prepareGeometryAndIndexes(RectangleGeometry &geo);
+
+public:
+  Image(RectangleGeometry geo, const std::string &image_file);
+
+  Image(const Image &) = delete;
+  Image &operator=(const Image &) = delete;
+
+  Image(Image &&) = default;
+  Image &operator=(Image &&) = default;
+
+  void render(vec2<float> position, Color color);
 };
 
 } // namespace GMGL

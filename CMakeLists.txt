@@ -28,6 +28,7 @@ add_library(${PROJECT_NAME} STATIC
   ./gmgl_rectangle.cpp
   ./gmgl_cube.cpp
   ./gmgl_cone.cpp
+  ./gmgl_image.cpp
 )
 
 
