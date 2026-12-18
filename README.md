@@ -1,3 +1,4 @@
+# moved to https://git.theniviid99.ru/niv/givemeguiGL
 # Easy and simple graphical library
 
 ### Clone:
